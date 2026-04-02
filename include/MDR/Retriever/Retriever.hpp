@@ -3,5 +3,6 @@
 
 #include "FileRetriever.hpp"
 #include "OrderedFileRetriever.hpp"
+#include "TieredOrderedFileRetriever.hpp"
 
 #endif

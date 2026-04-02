@@ -99,9 +99,16 @@ namespace MDR {
             // buffer shoule be already allocated
             uint8_t *p = buffer;
             if (!buffer) {
-                std::cerr << "Buffer not allocated"
-                          << std::endl;
-                exit(-1);
+                for (int i = 0; i < static_cast<int>(level_components.size()); i++)
+                {
+                    for (int j = 0; j < static_cast<int>(level_components[i].size());
+                         j++)
+                    {
+                        free(level_components[i][j]);
+                    }
+                }
+                free(metadata);
+                return buffer_size;
             }
 
             // write metadata_size（uint32_t）
@@ -145,15 +152,16 @@ namespace MDR {
                 num_elements *= dim;
             }
             data = std::vector<T>(data_, data_ + num_elements);
-            // if refactor successfully
-            if(refactor(target_level, num_bitplanes)){
-                timer.end();
-                timer.print("Refactor");
-                // timer.start();
-                // level_num = writer.write_level_components(level_components, level_sizes);
-                // timer.end();
-                // timer.print("Write");                
+            // if refactor unsuccessfully, stop before using uninitialized level metadata
+            if(!refactor(target_level, num_bitplanes)){
+                return;
             }
+            timer.end();
+            timer.print("Refactor");
+            // timer.start();
+            // level_num = writer.write_level_components(level_components, level_sizes);
+            // timer.end();
+            // timer.print("Write");
 
             // Getting error table
             std::vector<std::vector<double>> level_abs_errors;
@@ -409,4 +417,3 @@ namespace MDR {
     };
 }
 #endif
-
